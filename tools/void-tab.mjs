@@ -7,7 +7,6 @@ import { initializeApp } from 'firebase/app'
 import { getAuth, signInWithCustomToken, signInWithEmailAndPassword } from 'firebase/auth'
 import {
   collection,
-  deleteDoc,
   doc,
   getDocs,
   initializeFirestore,
@@ -126,11 +125,12 @@ async function main() {
   const uid = auth.currentUser?.uid ?? null
   console.log('[void] Auth OK:', uid)
 
-  const tabsSnap = await getDocs(query(collection(db, 'tabs'), where('status', '==', 'open')))
+  const tabsSnap = await getDocs(query(collection(db, 'tabs'), where('status', 'in', ['open', 'closed'])))
   const wanted = [idArg, nameArg, tableArg].filter(Boolean).map((s) => String(s).toLowerCase())
   const tabs = tabsSnap.docs
     .map((d) => ({ id: d.id, ...d.data() }))
     .filter((t) => {
+      if (t.status !== 'open' && !t.isVoided) return false
       const hay = [t.id, t.tableId, t.tabName].filter((x) => x != null).map((x) => String(x).toLowerCase())
       return wanted.some((w) => hay.includes(w))
     })
@@ -147,21 +147,31 @@ async function main() {
 
     if (!apply) continue
 
-    await updateDoc(doc(db, 'tabs', t.id), {
-      status: 'closed',
-      isVoided: true,
-      voidedAt: serverTimestamp(),
-      voidedByUid: uid,
-      voidReason: 'test-cleanup',
-      updatedAt: serverTimestamp(),
-    })
-    console.log('   tab voided+closed')
+    if (!t.isVoided || t.status !== 'closed') {
+      await updateDoc(doc(db, 'tabs', t.id), {
+        status: 'closed',
+        isVoided: true,
+        voidedAt: serverTimestamp(),
+        voidedByUid: uid,
+        voidReason: 'test-cleanup',
+        updatedAt: serverTimestamp(),
+      })
+      console.log('   tab voided+closed')
+    } else {
+      console.log('   tab already voided+closed')
+    }
 
     if (!keepOrders) {
       for (const o of orders) {
-        await deleteDoc(doc(db, 'orders', o.id))
+        if (String((o.data() || {}).status ?? '') === 'resolved') continue
+        await updateDoc(doc(db, 'orders', o.id), {
+          status: 'resolved',
+          resolvedAt: serverTimestamp(),
+          resolvedByUid: uid,
+          resolveNote: 'test-cleanup',
+        })
       }
-      console.log(`   deleted ${orders.length} orders`)
+      console.log(`   resolved ${orders.length} orders`)
     }
   }
 

@@ -3016,6 +3016,7 @@ export default function AdminPage() {
                           <div className="muted" style={{ fontSize: 12 }}>
                             {t.tableId ?? '—'}{t.tabName ? ` · ${t.tabName}` : ''} ·{' '}
                             {t?.closedAt?.toDate ? t.closedAt.toDate().toLocaleString('es-MX', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }) : '—'}
+                            {String((t as any)?.billFolio ?? '').trim() ? ` · Folio: ${String((t as any).billFolio)}` : ''}
                           </div>
                           <div style={{ fontWeight: 900 }}>{money(Number(t.total ?? 0))}</div>
                         </button>
@@ -3023,6 +3024,11 @@ export default function AdminPage() {
                         {reportExpandedTabId === String(t.id ?? '') ? (
                           <>
                             <div style={{ height: 8 }} />
+                            {String((t as any)?.billFolio ?? '').trim() ? (
+                              <div className="muted" style={{ fontSize: 12, marginBottom: 6 }}>
+                                Folio: <strong style={{ color: '#111827' }}>{String((t as any).billFolio)}</strong>
+                              </div>
+                            ) : null}
                             {(() => {
                               const rows = reportItemsByTabId.get(String(t.id ?? '').trim()) ?? []
                               if (!rows.length) return <div className="muted" style={{ fontSize: 12 }}>Sin productos (sin comandas en este rango).</div>

@@ -1376,6 +1376,11 @@ export default function CajaPage() {
                                 </div>
                                 <div style={{ fontWeight: 950 }}>{money(paidTotal)}</div>
                               </div>
+                              {String((t as any)?.billFolio ?? '').trim() ? (
+                                <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>
+                                  Folio: <strong style={{ color: '#111827' }}>{String((t as any).billFolio)}</strong>
+                                </div>
+                              ) : null}
                               {isPaid ? (
                                 <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>
                                   Método: <strong style={{ color: '#111827' }}>{String((t as any)?.paymentMethod ?? '—')}</strong>
@@ -1389,6 +1394,11 @@ export default function CajaPage() {
                             {expandedSaleId === String((t as any)?.id ?? '') ? (
                               <div style={{ marginTop: 8 }}>
                                 <div className="card" style={{ margin: 0, padding: 10 }}>
+                                  {String((t as any)?.billFolio ?? '').trim() ? (
+                                    <div className="muted" style={{ fontSize: 12, marginBottom: 8 }}>
+                                      Folio: <strong style={{ color: '#111827' }}>{String((t as any).billFolio)}</strong>
+                                    </div>
+                                  ) : null}
                                   {(() => {
                                     const breakdown = tabOrdersBreakdown(t)
                                     return (
@@ -1886,6 +1896,11 @@ export default function CajaPage() {
                         {expandedTabId === t.id ? (
                           <div style={{ gridColumn: '1 / -1', marginTop: 10 }}>
                             <div className="card" style={{ margin: 0, padding: 10 }}>
+                              {String((t as any)?.billFolio ?? '').trim() ? (
+                                <div className="muted" style={{ fontSize: 12, marginBottom: 8 }}>
+                                  Folio: <strong style={{ color: '#111827' }}>{String((t as any).billFolio)}</strong>
+                                </div>
+                              ) : null}
                               {(() => {
                                 const breakdown = tabOrdersBreakdown(t)
                                 return (
@@ -2131,6 +2146,11 @@ export default function CajaPage() {
                             {expandedTabId === t.id ? (
                               <div style={{ marginTop: 10 }}>
                                 <div className="card" style={{ margin: 0, padding: 10 }}>
+                                  {String((t as any)?.billFolio ?? '').trim() ? (
+                                    <div className="muted" style={{ fontSize: 12, marginBottom: 8 }}>
+                                      Folio: <strong style={{ color: '#111827' }}>{String((t as any).billFolio)}</strong>
+                                    </div>
+                                  ) : null}
                                   {(() => {
                                     const breakdown = tabOrdersBreakdown(t)
                                     return (
