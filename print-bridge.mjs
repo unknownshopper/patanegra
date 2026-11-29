@@ -395,7 +395,7 @@ async function ticketText(order, { db }) {
     const note = String(it?.note ?? '').trim()
     const extras = Array.isArray(it?.extras) ? it.extras : []
     if (size) lines.push(`     ${size}`.slice(0, 32))
-    if (half) lines.push(`     1/2 + ${half}`.slice(0, 32))
+    if (half && !name.toLowerCase().includes(half.toLowerCase())) lines.push(`     1/2 + ${half}`.slice(0, 32))
     for (const ex of extras) {
       const exName = String(ex?.name ?? '').trim()
       if (!exName) continue
