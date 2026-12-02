@@ -362,7 +362,7 @@ async function ticketText(order, { db }) {
   const mesa = tableLabel(String(order?.tableId ?? '')).replace('#', '')
   const tableId = String(order?.tableId ?? '')
   const tabId = String(order?.tabId ?? '')
-  if (tabId) await ensureTabFolio({ db, tabId })
+  const tabFolio = tabId ? await ensureTabFolio({ db, tabId }) : ''
   const by = String(order?.createdByName ?? '').trim()
 
   const fd = new Date(createdAtMs)
@@ -381,7 +381,8 @@ async function ticketText(order, { db }) {
     if ((isTakeout || isReport) && label && label !== tableId) lines.push(label)
   }
   if (by) lines.push(`Mesero: ${by}`)
-  lines.push(`Folio: ${folioStamp}`)
+  lines.push(`Folio: ${tabFolio || folioStamp}`)
+  if (tabFolio) lines.push(`Hora: ${p2(fd.getHours())}:${p2(fd.getMinutes())}`)
   lines.push('--------------------------------')
 
   const items = Array.isArray(order?.items) ? order.items : []
